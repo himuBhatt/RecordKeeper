@@ -6,6 +6,8 @@ export default function Header() {
   const { data: stats } = useQuery({
     queryKey: ['stats'],
     queryFn: RecordService.getStats,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 
   return (

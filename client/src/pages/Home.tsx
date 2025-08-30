@@ -8,6 +8,8 @@ export default function Home() {
   const { data: stats } = useQuery({
     queryKey: ['stats'],
     queryFn: RecordService.getStats,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 
   const featureCards = [
