@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { RecordService } from "@/lib/db";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Home() {
   const { data: stats } = useQuery({
@@ -12,7 +13,9 @@ export default function Home() {
     refetchOnWindowFocus: true,
   });
 
-  const featureCards = [
+  const { isAdmin } = useAuth();
+
+  const allFeatureCards = [
     {
       href: "/add",
       icon: Plus,
@@ -22,6 +25,7 @@ export default function Home() {
       bgColor: "bg-green-100",
       iconColor: "text-green-600",
       testId: "card-add-record",
+      adminOnly: true,
     },
     {
       href: "/search",
@@ -32,6 +36,7 @@ export default function Home() {
       bgColor: "bg-blue-100",
       iconColor: "text-blue-600",
       testId: "card-search-records",
+      adminOnly: false,
     },
     {
       href: "/view-all",
@@ -42,8 +47,12 @@ export default function Home() {
       bgColor: "bg-purple-100",
       iconColor: "text-purple-600",
       testId: "card-view-all",
+      adminOnly: false,
     },
   ];
+
+  // Filter cards based on user role
+  const featureCards = allFeatureCards.filter(card => !card.adminOnly || isAdmin);
 
   const statCards = [
     {

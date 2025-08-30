@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { searchFields, type Record, type SearchField } from "@shared/schema";
 import { RecordService } from "@/lib/db";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import DeleteModal from "@/components/DeleteModal";
 import EditModal from "@/components/EditModal";
 
@@ -21,6 +22,7 @@ export default function Search() {
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { isAdmin } = useAuth();
 
   const { data: searchResults = [], isLoading } = useQuery({
     queryKey: ['search', searchField, searchText],
@@ -183,22 +185,31 @@ export default function Search() {
                       <TableCell>{record.sequence || "-"}</TableCell>
                       <TableCell>
                         <div className="flex space-x-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleEdit(record)}
-                            data-testid={`button-edit-${record.id}`}
-                          >
-                            <Edit className="w-4 h-4 text-blue-600" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDelete(record)}
-                            data-testid={`button-delete-${record.id}`}
-                          >
-                            <Trash className="w-4 h-4 text-red-600" />
-                          </Button>
+                          {isAdmin && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEdit(record)}
+                              data-testid={`button-edit-${record.id}`}
+                            >
+                              <Edit className="w-4 h-4 text-blue-600" />
+                            </Button>
+                          )}
+                          {isAdmin && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDelete(record)}
+                              data-testid={`button-delete-${record.id}`}
+                            >
+                              <Trash className="w-4 h-4 text-red-600" />
+                            </Button>
+                          )}
+                          {!isAdmin && (
+                            <span className="text-sm text-muted-foreground px-2 py-1">
+                              View Only
+                            </span>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

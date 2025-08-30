@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { type Record } from "@shared/schema";
 import { RecordService } from "@/lib/db";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import DeleteModal from "@/components/DeleteModal";
 import EditModal from "@/components/EditModal";
 
@@ -22,6 +23,7 @@ export default function ViewAll() {
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { isAdmin } = useAuth();
 
   const { data: records = [], isLoading } = useQuery({
     queryKey: ['records'],
@@ -153,12 +155,14 @@ export default function ViewAll() {
             <span className="text-sm text-muted-foreground" data-testid="text-total-records">
               Showing {filteredRecords.length} records
             </span>
-            <Link href="/add">
-              <Button data-testid="button-add-new">
-                <Plus className="w-4 h-4 mr-2" />
-                Add New
-              </Button>
-            </Link>
+            {isAdmin && (
+              <Link href="/add">
+                <Button data-testid="button-add-new">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add New
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
       </Card>
@@ -176,12 +180,14 @@ export default function ViewAll() {
                   ? "Start by adding your first file record to the system." 
                   : "No records match your search criteria."}
               </p>
-              <Link href="/add">
-                <Button data-testid="button-add-first-record">
-                  <Plus className="w-4 h-4 mr-2" />
-                  {records.length === 0 ? "Add First Record" : "Add New Record"}
-                </Button>
-              </Link>
+              {isAdmin && (
+                <Link href="/add">
+                  <Button data-testid="button-add-first-record">
+                    <Plus className="w-4 h-4 mr-2" />
+                    {records.length === 0 ? "Add First Record" : "Add New Record"}
+                  </Button>
+                </Link>
+              )}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -221,24 +227,32 @@ export default function ViewAll() {
                       <TableCell>{record.sequence || "-"}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end space-x-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleEdit(record)}
-                            className="text-blue-600 hover:text-blue-900 hover:bg-blue-50"
-                            data-testid={`button-edit-${record.id}`}
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDelete(record)}
-                            className="text-red-600 hover:text-red-900 hover:bg-red-50"
-                            data-testid={`button-delete-${record.id}`}
-                          >
-                            <Trash className="w-4 h-4" />
-                          </Button>
+                          {isAdmin ? (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEdit(record)}
+                                className="text-blue-600 hover:text-blue-900 hover:bg-blue-50"
+                                data-testid={`button-edit-${record.id}`}
+                              >
+                                <Edit className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDelete(record)}
+                                className="text-red-600 hover:text-red-900 hover:bg-red-50"
+                                data-testid={`button-delete-${record.id}`}
+                              >
+                                <Trash className="w-4 h-4" />
+                              </Button>
+                            </>
+                          ) : (
+                            <span className="text-sm text-muted-foreground px-2 py-1">
+                              View Only
+                            </span>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

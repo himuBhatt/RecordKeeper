@@ -1,4 +1,4 @@
-import { Save, RotateCcw } from "lucide-react";
+import { Save, RotateCcw, ShieldX } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,10 +10,35 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { insertRecordSchema, type InsertRecord } from "@shared/schema";
 import { RecordService } from "@/lib/db";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { Link } from "wouter";
 
 export default function AddRecord() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { isAdmin } = useAuth();
+
+  // Redirect non-admin users
+  if (!isAdmin) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Card className="max-w-md">
+          <CardContent className="p-8 text-center">
+            <ShieldX className="w-16 h-16 mx-auto mb-4 text-red-500" />
+            <h2 className="text-xl font-semibold text-foreground mb-2">Access Denied</h2>
+            <p className="text-muted-foreground mb-6">
+              You need admin privileges to add new records.
+            </p>
+            <Link href="/">
+              <Button>
+                Return to Home
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const form = useForm<InsertRecord>({
     resolver: zodResolver(insertRecordSchema),
