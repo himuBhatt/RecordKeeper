@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Plus, Edit, Trash, Archive, ArrowUpDown } from "lucide-react";
+import { Search, Plus, Edit, Trash, Archive, ArrowUpDown, FolderOpen } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
