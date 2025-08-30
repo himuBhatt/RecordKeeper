@@ -168,6 +168,7 @@ export default function Search() {
                     <TableHead>Subject</TableHead>
                     <TableHead>Name</TableHead>
                     <TableHead>Location</TableHead>
+                    <TableHead>Sequence</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -179,6 +180,7 @@ export default function Search() {
                       <TableCell>{record.subject}</TableCell>
                       <TableCell>{record.name}</TableCell>
                       <TableCell>{record.drawer}, {record.shelf}</TableCell>
+                      <TableCell>{record.sequence || "-"}</TableCell>
                       <TableCell>
                         <div className="flex space-x-2">
                           <Button
