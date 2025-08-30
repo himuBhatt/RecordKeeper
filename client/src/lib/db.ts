@@ -57,20 +57,9 @@ export class RecordService {
 
   static async getStats() {
     const records = await this.getAllRecords();
-    const now = new Date();
-    const thisMonth = records.filter(record => {
-      const recordDate = new Date(record.created_at);
-      return recordDate.getMonth() === now.getMonth() && recordDate.getFullYear() === now.getFullYear();
-    });
-
-    const uniqueDrawers = new Set(records.map(r => r.drawer)).size;
-    const uniqueShelves = new Set(records.map(r => r.shelf)).size;
 
     return {
       totalRecords: records.length,
-      recentlyAdded: thisMonth.length,
-      uniqueDrawers,
-      uniqueShelves,
     };
   }
 }

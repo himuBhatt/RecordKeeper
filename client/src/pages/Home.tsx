@@ -50,24 +50,6 @@ export default function Home() {
       color: "text-primary",
       testId: "stat-total-records",
     },
-    {
-      value: stats?.recentlyAdded || 0,
-      label: "This Month",
-      color: "text-green-600",
-      testId: "stat-recent-added",
-    },
-    {
-      value: stats?.uniqueDrawers || 0,
-      label: "Unique Drawers",
-      color: "text-blue-600",
-      testId: "stat-unique-drawers",
-    },
-    {
-      value: stats?.uniqueShelves || 0,
-      label: "Unique Shelves",
-      color: "text-purple-600",
-      testId: "stat-unique-shelves",
-    },
   ];
 
   return (
@@ -98,7 +80,7 @@ export default function Home() {
         ))}
       </div>
 
-      <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="mt-8 grid grid-cols-1 gap-4">
         {statCards.map(({ value, label, color, testId }) => (
           <Card key={testId}>
             <CardContent className="p-4 text-center">
