@@ -79,22 +79,28 @@ export default function ViewAll() {
       if (!quickSearch) return true;
       const searchLower = quickSearch.toLowerCase();
       return (
-        record.file_no.toLowerCase().includes(searchLower) ||
-        record.sec_no.toLowerCase().includes(searchLower) ||
-        record.subject.toLowerCase().includes(searchLower) ||
-        record.name.toLowerCase().includes(searchLower) ||
-        record.drawer.toLowerCase().includes(searchLower) ||
-        record.shelf.toLowerCase().includes(searchLower) ||
-        (record.sequence && record.sequence.toLowerCase().includes(searchLower))
+        String(record.file_no).toLowerCase().includes(searchLower) ||
+        String(record.sec_no).toLowerCase().includes(searchLower) ||
+        String(record.subject).toLowerCase().includes(searchLower) ||
+        String(record.name).toLowerCase().includes(searchLower) ||
+        String(record.drawer).toLowerCase().includes(searchLower) ||
+        String(record.shelf).toLowerCase().includes(searchLower) ||
+        (record.sequence && String(record.sequence).toLowerCase().includes(searchLower))
       );
     })
     .sort((a, b) => {
-      const aValue = a[sortField as keyof Record];
-      const bValue = b[sortField as keyof Record];
-      if (typeof aValue === 'string' && typeof bValue === 'string') {
-        return aValue.localeCompare(bValue);
+      let aValue = a[sortField as keyof Record];
+      let bValue = b[sortField as keyof Record];
+      // Try to compare as numbers if both are numeric
+      const aNum = Number(aValue);
+      const bNum = Number(bValue);
+      if (!isNaN(aNum) && !isNaN(bNum)) {
+        return aNum - bNum;
       }
-      return 0;
+      // Otherwise compare as strings
+      aValue = aValue === undefined || aValue === null ? '' : String(aValue);
+      bValue = bValue === undefined || bValue === null ? '' : String(bValue);
+      return aValue.localeCompare(bValue, undefined, { numeric: true, sensitivity: 'base' });
     });
 
   const handleEdit = (record: Record) => {
@@ -129,25 +135,28 @@ export default function ViewAll() {
       <Card className="p-4 mb-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
           <div className="flex items-center space-x-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                value={quickSearch}
-                onChange={(e) => setQuickSearch(e.target.value)}
-                className="pl-10 pr-4"
-                placeholder="Quick search..."
-                data-testid="input-quick-search"
-              />
-            </div>
+            <Link href="/search">
+              <Button variant="outline" className="flex items-center" data-testid="button-go-to-search">
+                <Search className="w-4 h-4 mr-2" />
+                Search
+              </Button>
+            </Link>
             <Select value={sortField} onValueChange={setSortField}>
               <SelectTrigger className="w-40" data-testid="select-sort-field">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="file_no">Sort by File No</SelectItem>
+                <SelectItem value="sec_no">Sort by Section</SelectItem>
+                <SelectItem value="s_key">Sort by S.Key</SelectItem>
+                <SelectItem value="n_key">Sort by N.Key</SelectItem>
+                <SelectItem value="est_f_no">Sort by EST.F.NO</SelectItem>
+                <SelectItem value="year">Sort by Year</SelectItem>
                 <SelectItem value="subject">Sort by Subject</SelectItem>
                 <SelectItem value="name">Sort by Name</SelectItem>
                 <SelectItem value="drawer">Sort by Drawer</SelectItem>
+                <SelectItem value="shelf">Sort by Shelf</SelectItem>
+                <SelectItem value="sequence">Sort by Sequence</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -200,13 +209,18 @@ export default function ViewAll() {
                     <TableHead className="cursor-pointer hover:bg-accent/50 transition-colors">
                       Section <ArrowUpDown className="w-3 h-3 ml-1 inline" />
                     </TableHead>
+                    <TableHead>S.Key</TableHead>
+                    <TableHead>N.Key</TableHead>
+                    <TableHead>EST.F.NO</TableHead>
+                    <TableHead>Year</TableHead>
                     <TableHead className="cursor-pointer hover:bg-accent/50 transition-colors">
                       Subject <ArrowUpDown className="w-3 h-3 ml-1 inline" />
                     </TableHead>
                     <TableHead className="cursor-pointer hover:bg-accent/50 transition-colors">
                       Name <ArrowUpDown className="w-3 h-3 ml-1 inline" />
                     </TableHead>
-                    <TableHead>Storage Location</TableHead>
+                    <TableHead>Drawer</TableHead>
+                    <TableHead>Shelf</TableHead>
                     <TableHead>Sequence</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -216,14 +230,19 @@ export default function ViewAll() {
                     <TableRow key={record.id} data-testid={`row-record-${record.id}`}>
                       <TableCell className="font-medium">{record.file_no}</TableCell>
                       <TableCell>{record.sec_no}</TableCell>
+                      <TableCell>{record.s_key}</TableCell>
+                      <TableCell>{record.n_key}</TableCell>
+                      <TableCell>{record.est_f_no}</TableCell>
+                      <TableCell>{record.year}</TableCell>
                       <TableCell className="max-w-xs truncate">{record.subject}</TableCell>
                       <TableCell>{record.name}</TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-1">
                           <Archive className="w-3 h-3" />
-                          <span>{record.drawer}, {record.shelf}</span>
+                          <span className="font-semibold">{record.drawer}</span>
                         </div>
                       </TableCell>
+                      <TableCell>{record.shelf}</TableCell>
                       <TableCell>{record.sequence || "-"}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end space-x-2">

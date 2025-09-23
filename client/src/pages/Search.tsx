@@ -167,9 +167,14 @@ export default function Search() {
                   <TableRow>
                     <TableHead>File No</TableHead>
                     <TableHead>Sec No</TableHead>
+                    <TableHead>S.Key</TableHead>
+                    <TableHead>N.Key</TableHead>
+                    <TableHead>EST.F.NO</TableHead>
+                    <TableHead>Year</TableHead>
                     <TableHead>Subject</TableHead>
                     <TableHead>Name</TableHead>
-                    <TableHead>Location</TableHead>
+                    <TableHead>Drawer</TableHead>
+                    <TableHead>Shelf</TableHead>
                     <TableHead>Sequence</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
@@ -179,9 +184,14 @@ export default function Search() {
                     <TableRow key={record.id} data-testid={`row-search-result-${record.id}`}>
                       <TableCell className="font-medium">{record.file_no}</TableCell>
                       <TableCell>{record.sec_no}</TableCell>
+                      <TableCell>{record.s_key}</TableCell>
+                      <TableCell>{record.n_key}</TableCell>
+                      <TableCell>{record.est_f_no}</TableCell>
+                      <TableCell>{record.year}</TableCell>
                       <TableCell>{record.subject}</TableCell>
                       <TableCell>{record.name}</TableCell>
-                      <TableCell>{record.drawer}, {record.shelf}</TableCell>
+                      <TableCell>{record.drawer}</TableCell>
+                      <TableCell>{record.shelf}</TableCell>
                       <TableCell>{record.sequence || "-"}</TableCell>
                       <TableCell>
                         <div className="flex space-x-2">

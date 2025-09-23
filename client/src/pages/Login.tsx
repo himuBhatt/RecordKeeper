@@ -6,25 +6,27 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FolderOpen, LogIn } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
-  password: z.string().min(1, "Password is required"),
+  password: z.string().optional(),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
 
 // Simple hardcoded users for demo - in real app, this would be from a secure backend
 const USERS = {
-  admin: { password: "admin123", role: "admin" },
-  user: { password: "user123", role: "user" },
+  admin: { password: "123456789", role: "admin" },
+  user: { password: "", role: "user" },
 };
 
 export default function Login() {
   const [error, setError] = useState("");
+  const [selectedUsername, setSelectedUsername] = useState("");
   const { login } = useAuth();
 
   const form = useForm<LoginForm>({
@@ -37,7 +39,11 @@ export default function Login() {
 
   const onSubmit = (data: LoginForm) => {
     const user = USERS[data.username as keyof typeof USERS];
-    
+    if (data.username === "user") {
+      login("user", "user");
+      setError("");
+      return;
+    }
     if (user && user.password === data.password) {
       login(data.username, user.role as "admin" | "user");
       setError("");
@@ -67,35 +73,41 @@ export default function Login() {
                     <FormItem>
                       <FormLabel>Username</FormLabel>
                       <FormControl>
-                        <Input 
-                          {...field} 
-                          placeholder="Enter username"
-                          data-testid="input-username"
-                        />
+                        <Select value={field.value} onValueChange={value => { field.onChange(value); setSelectedUsername(value); }}>
+                          <SelectTrigger data-testid="input-username">
+                            <SelectValue placeholder="Select username" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="admin">Admin</SelectItem>
+                            <SelectItem value="user">User</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <Input 
-                          {...field} 
-                          type="password"
-                          placeholder="Enter password"
-                          data-testid="input-password"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {selectedUsername !== "user" && (
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                          <Input 
+                            {...field} 
+                            type="password"
+                            placeholder="Enter password"
+                            data-testid="input-password"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
 
                 {error && (
                   <Alert variant="destructive">
@@ -113,14 +125,6 @@ export default function Login() {
                 </Button>
               </form>
             </Form>
-
-            <div className="mt-6 p-4 bg-muted rounded-lg">
-              <p className="text-sm font-medium text-foreground mb-2">Demo Accounts:</p>
-              <div className="space-y-1 text-sm text-muted-foreground">
-                <p><strong>Admin:</strong> username: admin, password: admin123</p>
-                <p><strong>User:</strong> username: user, password: user123</p>
-              </div>
-            </div>
           </CardContent>
         </Card>
       </div>

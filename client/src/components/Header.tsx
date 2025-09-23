@@ -5,9 +5,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
 export default function Header() {
-  const { data: stats } = useQuery({
-    queryKey: ['stats'],
-    queryFn: RecordService.getStats,
+  const { data: records = [] } = useQuery({
+    queryKey: ['records'],
+    queryFn: RecordService.getAllRecords,
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
@@ -20,13 +20,13 @@ export default function Header() {
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-3">
             <FolderOpen className="text-primary text-xl" />
-            <h1 className="text-xl font-semibold text-foreground">File Record Management</h1>
+            <h1 className="text-xl font-semibold text-foreground">DTE Srinagar Garhwal , Uttarakhand </h1>
           </div>
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2 text-sm text-muted-foreground">
               <Database className="w-4 h-4" />
               <span data-testid="text-record-count">
-                {stats?.totalRecords || 0} Records
+                {records.length} Records
               </span>
             </div>
             <div className="flex items-center space-x-3">

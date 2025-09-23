@@ -1,14 +1,14 @@
 import { Plus, Search, Table, FolderOpen, Archive } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
 import { RecordService } from "@/lib/db";
+import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Home() {
-  const { data: stats } = useQuery({
-    queryKey: ['stats'],
-    queryFn: RecordService.getStats,
+  const { data: records = [] } = useQuery({
+    queryKey: ['records'],
+    queryFn: RecordService.getAllRecords,
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
@@ -54,14 +54,6 @@ export default function Home() {
   // Filter cards based on user role
   const featureCards = allFeatureCards.filter(card => !card.adminOnly || isAdmin);
 
-  const statCards = [
-    {
-      value: stats?.totalRecords || 0,
-      label: "Total Records",
-      color: "text-primary",
-      testId: "stat-total-records",
-    },
-  ];
 
   return (
     <div>
@@ -91,17 +83,12 @@ export default function Home() {
         ))}
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-4">
-        {statCards.map(({ value, label, color, testId }) => (
-          <Card key={testId}>
-            <CardContent className="p-4 text-center">
-              <div className={`text-2xl font-bold ${color}`} data-testid={testId}>
-                {value}
-              </div>
-              <div className="text-sm text-muted-foreground">{label}</div>
-            </CardContent>
-          </Card>
-        ))}
+  {/* Total Records stat card removed as requested */}
+      {/* Total records section at the end of the Home page */}
+      <div className="mt-8 flex justify-center">
+        <span className="text-lg text-muted-foreground" data-testid="text-total-records">
+          Total Records Saved: {records.length}
+        </span>
       </div>
     </div>
   );

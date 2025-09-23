@@ -42,13 +42,12 @@ export class RecordService {
       return await this.getAllRecords();
     }
 
-    const queryLower = query.toLowerCase();
-    
+    const queryLower = query.trim().toLowerCase();
     return await db.records
       .filter(record => {
         const fieldValue = record[field as keyof Record];
-        if (typeof fieldValue === 'string') {
-          return fieldValue.toLowerCase().includes(queryLower);
+        if (fieldValue !== undefined && fieldValue !== null) {
+          return String(fieldValue).trim().toLowerCase().includes(queryLower);
         }
         return false;
       })
