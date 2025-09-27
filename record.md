@@ -26,11 +26,7 @@ Preferred communication style: Simple, everyday language.
 - **Development**: Hot module replacement with Vite integration
 - **Error Handling**: Centralized error handling middleware
 
-### Data Storage Solutions
-- **Primary Storage**: Dexie (IndexedDB wrapper) for client-side persistence
-- **Schema Definition**: Shared TypeScript schemas with Zod validation
-- **Database Ready**: Drizzle ORM configured for PostgreSQL (prepared for future migration)
-- **Storage Interface**: Abstract storage interface allowing easy switching between storage backends
+
 
 ### Authentication and Authorization
 - **Current State**: No authentication implemented
@@ -84,9 +80,3 @@ Preferred communication style: Simple, everyday language.
 - **Routing**: Wouter for lightweight client-side routing
 - **Command Interface**: cmdk for command palette functionality
 - **Session Management**: connect-pg-simple for PostgreSQL session store (prepared)
-
-### Database Integration
-- **ORM**: Drizzle ORM configured for PostgreSQL
-- **Migration Tool**: Drizzle Kit for database migrations
-- **Connection**: Neon serverless PostgreSQL driver
-- **Environment**: DATABASE_URL environment variable required for production
